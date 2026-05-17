@@ -10,10 +10,10 @@ import VotingPhase from "@/components/VotingPhase";
 import ResultPhase from "@/components/ResultPhase";
 
 const PHASE_TIMES = {
-  waiting: 30,
-  answering: 60,
-  voting: 30,
-  result: 20,
+  waiting: 120,
+  answering: 300,
+  voting: 180,
+  result: 30,
 };
 
 const INITIAL_STATE: GameState = {
