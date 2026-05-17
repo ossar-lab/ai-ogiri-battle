@@ -32,6 +32,7 @@ const INITIAL_STATE: GameState = {
 export default function Home() {
   const [game, setGame] = useState<GameState>(INITIAL_STATE);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pendingTopicRef = useRef<string>("");
   const [shuffledAnswers, setShuffledAnswers] = useState<Answer[]>([]);
 
   const clearTimer = () => {
@@ -112,30 +113,34 @@ export default function Home() {
   };
 
   const startWaitingPhase = () => {
+    pendingTopicRef.current = "";
     setGame((g) => ({
       ...g,
       phase: "waiting",
       timeLeft: PHASE_TIMES.waiting,
     }));
     startTimer(PHASE_TIMES.waiting, () => {
-      const fallbackTopic = DUMMY_TOPICS[Math.floor(Math.random() * DUMMY_TOPICS.length)];
-      startAnsweringPhase(fallbackTopic);
+      const topic =
+        pendingTopicRef.current ||
+        DUMMY_TOPICS[Math.floor(Math.random() * DUMMY_TOPICS.length)];
+      startAnsweringPhase(topic);
     });
   };
 
   useEffect(() => () => clearTimer(), []);
 
   const handleNickname = (nickname: string) => {
+    pendingTopicRef.current = "";
     setGame((g) => ({ ...g, nickname, phase: "waiting", isTopicSetter: true, prevWinnerName: nickname }));
     startTimer(PHASE_TIMES.waiting, () => {
-      const fallbackTopic = DUMMY_TOPICS[0];
-      startAnsweringPhase(fallbackTopic);
+      const topic = pendingTopicRef.current || DUMMY_TOPICS[0];
+      startAnsweringPhase(topic);
     });
   };
 
   const handleTopicSubmit = (topic: string) => {
-    clearTimer();
-    startAnsweringPhase(topic);
+    pendingTopicRef.current = topic;
+    setGame((g) => ({ ...g, topic }));
   };
 
   const handleAnswerSubmit = (answer: string) => {
@@ -190,6 +195,7 @@ export default function Home() {
           <WaitingPhase
             isTopicSetter={game.isTopicSetter}
             prevWinnerName={game.prevWinnerName}
+            submittedTopic={game.topic}
             timeLeft={game.timeLeft}
             totalTime={PHASE_TIMES.waiting}
             onSubmitTopic={handleTopicSubmit}
